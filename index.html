@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAKEX — Premium Protein Shakers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <script src="https://js.stripe.com/v3/"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+    :root{
+      --pink:#D6366A;
+      --pink2:#E85C82;
+      --pale:#FEF1F5;
+      --dim:rgba(214,54,106,.10);
+      --bdr:rgba(214,54,106,.15);
+      --bg:#FDFAF8;
+      --white:#FFFFFF;
+      --dark:#111118;
+      --txt:#2D2D3A;
+      --muted:#888899;
+      --line:rgba(0,0,0,.07);
+      --r:20px;
+      --rs:10px;
+    }
+
+    html{scroll-behavior:smooth}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden;line-height:1.6}
+    img{display:block;width:100%;height:100%;object-fit:cover}
+    button,a{font-family:'DM Sans',sans-serif}
+
+    /* ── ANIMATIONS ── */
+    .a{opacity:0;transform:translateY(28px);transition:opacity .38s ease,transform .38s ease}
+    .a.left{transform:translateX(-28px)}
+    .a.right{transform:translateX(28px)}
+    .a.scale{transform:scale(.96)}
+    .a.on{opacity:1;transform:none}
+    .d1{transition-delay:.06s}.d2{transition-delay:.12s}.d3{transition-delay:.18s}
+    .d4{transition-delay:.24s}.d5{transition-delay:.30s}
+
+    /* ── NAV ── */
+    nav{
+      position:fixed;top:0;left:0;right:0;z-index:900;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:1.1rem 3rem;
+      opacity:0;transition:opacity .5s ease,background .2s,box-shadow .2s;
+      pointer-events:none;
+    }
+    nav.show{opacity:1;pointer-events:all}
+    nav.solid{background:rgba(253,250,248,.95);backdrop-filter:blur(18px);box-shadow:0 1px 0 var(--line)}
+    .logo{font-family:'DM Sans',sans-serif;font-size:1.45rem;font-weight:700;color:#fff;text-decoration:none;letter-spacing:-.02em;transition:color .2s}
+    nav.solid .logo{color:var(--dark)}
+    .logo em{color:var(--pink);font-style:normal}
+    .nav-mid{display:flex;gap:2rem;list-style:none}
+    .nav-mid a{font-size:.82rem;font-weight:500;color:rgba(255,255,255,.72);text-decoration:none;transition:color .15s}
+    nav.solid .nav-mid a{color:var(--muted)}
+    .nav-mid a:hover{color:var(--pink)!important}
+    .nav-right-group{display:flex;align-items:center;gap:1rem}
+    .cart-btn{position:relative;background:none;border:none;cursor:pointer;color:#fff;padding:.4rem;display:flex;align-items:center;transition:color .15s}
+    nav.solid .cart-btn{color:var(--dark)}
+    .cart-btn:hover{color:var(--pink)!important}
+    .cart-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .badge{position:absolute;top:0;right:0;transform:translate(4px,-4px);width:16px;height:16px;border-radius:50%;background:var(--pink);color:#fff;font-size:.56rem;font-weight:700;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s,transform .2s}
+    .badge.on{opacity:1}
+    .hbg{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+    .hbg span{display:block;width:22px;height:2px;background:#fff;border-radius:2px;transition:all .2s}
+    nav.solid .hbg span{background:var(--dark)}
+    .hbg.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+    .hbg.open span:nth-child(2){opacity:0}
+    .hbg.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+    .mob{display:none;position:fixed;inset:0;background:var(--bg);z-index:850;flex-direction:column;align-items:center;justify-content:center;gap:2rem}
+    .mob.open{display:flex}
+    .mob a{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;color:var(--dark);text-decoration:none;transition:color .15s}
+    .mob a:hover{color:var(--pink)}
+
+    /* ── BUTTONS ── */
+    .btn{display:inline-flex;align-items:center;gap:.5rem;font-size:.86rem;font-weight:600;text-decoration:none;padding:.9rem 2rem;border-radius:50px;border:none;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s,color .15s;font-family:'DM Sans',sans-serif}
+    .btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}
+    .btn-pink{background:var(--pink);color:#fff;box-shadow:0 6px 20px rgba(214,54,106,.38)}
+    .btn-pink:hover{background:var(--pink2);box-shadow:0 10px 28px rgba(214,54,106,.45)}
+    .btn-ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.38)}
+    .btn-ghost:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.65)}
+    .btn-dark{background:var(--dark);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+    .btn-dark:hover{box-shadow:0 10px 28px rgba(0,0,0,.3)}
+    .btn-outline-dark{background:transparent;color:var(--dark);border:1.5px solid var(--line)}
+    .btn-outline-dark:hover{border-color:var(--pink);color:var(--pink)}
+
+    /* ── HERO ── */
+    .hero{position:relative;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .hero-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .hero-ov{position:absolute;inset:0;background:linear-gradient(160deg,rgba(0,0,0,.12) 0%,rgba(0,0,0,.38) 50%,rgba(0,0,0,.65) 100%)}
+    .hero-inner{position:relative;z-index:1;text-align:center;padding:0 1.5rem;opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+    .hero-inner.on{opacity:1;transform:none}
+    .hero-tag{font-size:.68rem;font-weight:600;letter-spacing:.48em;text-transform:uppercase;color:rgba(255,255,255,.6);display:block;margin-bottom:1.3rem}
+    .hero-h1{font-family:'Playfair Display',serif;font-size:clamp(3.4rem,9vw,8rem);font-weight:800;color:#fff;line-height:1;letter-spacing:-.02em;margin-bottom:1.3rem}
+    .hero-h1 em{font-style:italic;color:var(--pink2)}
+    .hero-p{font-size:clamp(.9rem,1.5vw,1.05rem);font-weight:300;color:rgba(255,255,255,.68);max-width:420px;margin:0 auto 2.4rem;line-height:1.75}
+    .hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+    .scroll-cue{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:.5rem;animation:cueFade 1s ease .6s both}
+    @keyframes cueFade{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+    .cue-text{font-size:.6rem;letter-spacing:.42em;color:rgba(255,255,255,.4);text-transform:uppercase}
+    .cue-line{width:1px;height:46px;background:linear-gradient(to bottom,rgba(255,255,255,.38),transparent);animation:cuePulse 2s ease-in-out infinite}
+    @keyframes cuePulse{0%,100%{opacity:.3;transform:scaleY(.6);transform-origin:top}50%{opacity:1;transform:scaleY(1);transform-origin:top}}
+
+    /* ── MARQUEE ── */
+    .marquee{background:var(--pink);padding:.9rem 0;overflow:hidden}
+    .mq-track{display:flex;white-space:nowrap;animation:mq 22s linear infinite}
+    @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    .mq-item{display:inline-flex;align-items:center;gap:1.4rem;font-size:.7rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.88);padding:0 2rem;flex-shrink:0}
+    .mq-dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.4);flex-shrink:0}
+
+    /* ── SECTION ── */
+    .sec{padding:6rem 2rem}
+    .cnt{max-width:1160px;margin:0 auto}
+    .cnt-sm{max-width:720px;margin:0 auto}
+    .eyebrow{font-size:.63rem;font-weight:700;letter-spacing:.5em;text-transform:uppercase;color:var(--pink);display:block;margin-bottom:.85rem}
+    .h2{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,3.8vw,3rem);font-weight:800;line-height:1.18;letter-spacing:-.01em;color:var(--dark);margin-bottom:.9rem}
+    .h2 em{font-style:italic;color:var(--pink)}
+    .sub{font-size:.93rem;color:var(--muted);line-height:1.8}
+
+    /* ── PRODUCTS ── */
+    .prod-sec{background:var(--white)}
+    .prod-hd{text-align:center;margin-bottom:3.5rem}
+    .prod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem}
+    .pcard{background:var(--white);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:0 2px 14px rgba(0,0,0,.05);display:flex;flex-direction:column;transition:transform .28s ease,box-shadow .28s ease;cursor:pointer}
+    .pcard:hover{transform:translateY(-8px);box-shadow:0 18px 52px rgba(0,0,0,.11)}
+    .pcard-emo-wrap{aspect-ratio:3/4;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:var(--emo-bg,var(--pale))}
+    .pcard-emo-wrap::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 65%);z-index:0}
+    .pcard-emo-wrap::after{content:'';position:absolute;bottom:-30px;right:-30px;width:140px;height:140px;border-radius:50%;background:var(--emo-accent,rgba(214,54,106,.12));z-index:0}
+    .pcard-emo-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:1rem}
+    .pcard-emo{font-size:5.5rem;filter:drop-shadow(0 12px 24px rgba(0,0,0,.18));transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+    .pcard:hover .pcard-emo{transform:scale(1.12) rotate(-6deg)}
+    .pcard-emo-ml{font-size:.7rem;font-weight:700;letter-spacing:.35em;text-transform:uppercase;color:var(--emo-label-c,var(--pink));background:var(--emo-label-bg,rgba(214,54,106,.1));padding:.3rem 1rem;border-radius:50px}
+    .pcard-emo-dots{display:flex;gap:.4rem}
+    .pcard-emo-dots span{width:7px;height:7px;border-radius:50%;background:var(--emo-dot,rgba(214,54,106,.25))}
+    .pcard-pill{position:absolute;top:1rem;left:1rem;background:var(--pink);color:#fff;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:.26rem .72rem;border-radius:50px;z-index:2}
+    .pcard-pill.purple{background:#7C3AED}
+    .pcard-body{padding:1.5rem;flex:1;display:flex;flex-direction:column}
+    .pcard-name{font-family:'Playfair Display',serif;font-size:1.18rem;font-weight:700;color:var(--dark);margin-bottom:.2rem}
+    .pcard-sub{font-size:.73rem;color:var(--muted);margin-bottom:.85rem}
+    .pcard-specs{list-style:none;margin-bottom:1.2rem}
+    .pcard-specs li{font-size:.78rem;color:var(--muted);padding:.28rem 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.5rem}
+    .pcard-specs li::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--pink);flex-shrink:0}
+    .pcard-foot{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:auto}
+    .pcard-price{font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:700;color:var(--dark)}
+    .atc{flex:1;padding:.72rem 1rem;border-radius:50px;background:var(--dark);color:#fff;border:none;cursor:pointer;font-size:.78rem;font-weight:600;font-family:'DM Sans',sans-serif;transition:background .15s,transform .1s}
+    .atc:hover{background:var(--pink)}.atc:active{transform:scale(.97)}
+
+    /* ── FEATURES ── */
+    .feat-sec{background:var(--pale)}
+    .feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+    .feat-list{list-style:none;margin-top:2rem;display:flex;flex-direction:column;gap:1rem}
+    .feat-row{display:flex;gap:.85rem;align-items:flex-start;background:var(--white);border-radius:var(--rs);padding:1.1rem;border:1px solid var(--line);transition:box-shadow .2s}
+    .feat-row:hover{box-shadow:0 4px 16px rgba(214,54,106,.08)}
+    .ficon{width:38px;height:38px;border-radius:10px;background:var(--dim);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+    .ficon svg{width:18px;height:18px;stroke:var(--pink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .ft{font-size:.87rem;font-weight:600;color:var(--dark);margin-bottom:.18rem}
+    .fd{font-size:.79rem;color:var(--muted);line-height:1.6}
+    .feat-photo{border-radius:var(--r);overflow:hidden;aspect-ratio:4/5;box-shadow:0 20px 60px rgba(0,0,0,.1)}
+
+    /* ── HOW ── */
+    .how-sec{background:var(--white)}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem;margin-top:3.5rem}
+    .step{text-align:center;padding:2rem 1.5rem;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);transition:box-shadow .2s,transform .2s}
+    .step:hover{transform:translateY(-4px);box-shadow:0 12px 36px rgba(214,54,106,.09)}
+    .step-n{width:56px;height:56px;border-radius:50%;background:var(--pink);color:#fff;font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;box-shadow:0 6px 20px rgba(214,54,106,.35)}
+    .step-t{font-size:.93rem;font-weight:700;color:var(--dark);margin-bottom:.45rem}
+    .step-d{font-size:.8rem;color:var(--muted);line-height:1.7}
+
+    /* ── LIQUID SCROLL SECTION ── */
+    .liq-wrap{position:relative;height:260vh}
+    .liq-sticky{position:sticky;top:0;height:100vh;overflow:hidden;background:#080810}
+    .liq-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:center center;will-change:transform}
+    .liq-grad{position:absolute;inset:0;z-index:1;background:linear-gradient(to right,rgba(0,0,0,.55) 0%,rgba(0,0,0,.08) 45%,rgba(0,0,0,.6) 100%);pointer-events:none}
+    .liq-panel{position:absolute;top:50%;right:7%;transform:translateY(-50%) translateX(36px);z-index:3;opacity:0;transition:opacity .45s ease,transform .45s ease;max-width:280px;pointer-events:none}
+    .liq-panel.on{opacity:1;transform:translateY(-50%) translateX(0);pointer-events:all}
+    .liq-tag{font-size:.62rem;font-weight:700;letter-spacing:.48em;text-transform:uppercase;color:var(--pink2);display:block;margin-bottom:1rem}
+    .liq-h{font-family:'Playfair Display',serif;font-size:clamp(1.5rem,2.5vw,2.3rem);font-weight:800;color:#fff;line-height:1.15;letter-spacing:-.01em;margin-bottom:1.5rem}
+    .liq-h em{font-style:italic;color:var(--pink2)}
+    .liq-pts{display:flex;flex-direction:column;gap:1rem}
+    .liq-pt{display:flex;gap:.85rem;align-items:flex-start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:1rem;backdrop-filter:blur(12px)}
+    .liq-pt-ic{width:36px;height:36px;border-radius:10px;background:var(--dim);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .liq-pt-ic svg{width:17px;height:17px;stroke:var(--pink2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .liq-pt-t{font-size:.84rem;font-weight:700;color:#fff;margin-bottom:.22rem}
+    .liq-pt-d{font-size:.76rem;color:rgba(255,255,255,.52);line-height:1.6}
+    .liq-bar{position:absolute;bottom:0;left:0;height:2.5px;background:linear-gradient(90deg,var(--pink),var(--pink2));z-index:4}
+    @media(max-width:768px){.liq-panel{right:auto;left:1rem;max-width:calc(100% - 2rem);top:auto;bottom:1.5rem;transform:translateX(28px) translateY(0)}.liq-panel.on{transform:none}}
+
+    /* ── SHIPPING ── */
+    .ship-sec{background:var(--bg)}
+    .ship-card{background:var(--white);border-radius:var(--r);padding:2.4rem;border:1px solid var(--line);box-shadow:0 4px 20px rgba(0,0,0,.04);max-width:580px;margin:2.5rem auto 0}
+    .fl{font-size:.69rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:.5rem}
+    .sw{position:relative;margin-bottom:1.5rem}
+    .sw select{width:100%;appearance:none;background:var(--bg);border:1.5px solid var(--line);border-radius:var(--rs);padding:.78rem 2.6rem .78rem .95rem;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--dark);cursor:pointer;outline:none;transition:border-color .15s}
+    .sw select:focus{border-color:var(--pink)}
+    .sw-arr{position:absolute;right:.9rem;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
+    .ship-res{display:none;background:var(--pale);border-radius:var(--rs);padding:1.35rem;border:1px solid var(--bdr);animation:fadeUp .3s ease}
+    .ship-res.on{display:block}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .sr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem}
+    .sr-price{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:800;color:var(--dark)}
+    .sr-price.free{color:var(--pink)}
+    .sr-badge{font-size:.59rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:.28rem .75rem;border-radius:50px}
+    .b-free{background:var(--dim);color:var(--pink)}
+    .b-std{background:rgba(0,0,0,.05);color:var(--muted)}
+    .sr-meta{display:flex;gap:1.5rem;flex-wrap:wrap}
+    .sr-lbl{font-size:.63rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+    .sr-val{font-size:.86rem;font-weight:600;color:var(--dark);margin-top:.12rem}
+    .sr-note{font-size:.74rem;color:var(--muted);margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--bdr);line-height:1.6}
+
+    /* ── CTA BAND ── */
+    .cta-band{background:var(--dark);padding:5rem 2rem;text-align:center;position:relative;overflow:hidden}
+    .cta-band::before{content:'';position:absolute;top:-40%;left:50%;transform:translateX(-50%);width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(214,54,106,.2),transparent 65%);pointer-events:none}
+    .cta-band .h2{color:#fff}
+    .cta-band .sub{color:rgba(255,255,255,.48);max-width:420px;margin:0 auto 2rem}
+
+    /* ── CONTACT ── */
+    .con-sec{background:var(--white)}
+    .con-grid{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;margin-top:3rem;align-items:start}
+    .con-form{background:var(--bg);border-radius:var(--r);padding:2.2rem;border:1px solid var(--line)}
+    .fg{margin-bottom:1.2rem}
+    .inp,.ta{width:100%;padding:.78rem .95rem;background:var(--white);border:1.5px solid var(--line);border-radius:var(--rs);color:var(--dark);font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;transition:border-color .15s}
+    .inp::placeholder,.ta::placeholder{color:var(--muted);opacity:.6}
+    .inp:focus,.ta:focus{border-color:var(--pink)}
+    .ta{min-height:108px;resize:vertical}
+    .con-info{display:flex;flex-direction:column;gap:1.1rem}
+    .ci{display:flex;gap:.85rem;align-items:flex-start;padding:1.15rem;background:var(--bg);border-radius:var(--rs);border:1px solid var(--line);transition:box-shadow .2s}
+    .ci:hover{box-shadow:0 4px 14px rgba(214,54,106,.07)}
+    .ci-ic{width:40px;height:40px;border-radius:10px;background:var(--dim);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .ci-ic svg{width:18px;height:18px;stroke:var(--pink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .ci-t{font-size:.82rem;font-weight:600;color:var(--dark)}
+    .ci-v{font-size:.79rem;color:var(--muted);margin-top:.14rem}
+
+    /* ── FOOTER ── */
+    footer{background:var(--dark);padding:3rem 2rem 2rem}
+    .ft-grid{max-width:1160px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:2.5rem;padding-bottom:2rem;border-bottom:1px solid rgba(255,255,255,.06)}
+    .ft-logo{font-family:'DM Sans',sans-serif;font-size:1.3rem;font-weight:700;color:#fff;text-decoration:none;letter-spacing:-.02em}
+    .ft-logo em{color:var(--pink);font-style:normal}
+    .ft-tag{font-size:.77rem;color:rgba(255,255,255,.28);margin-top:.45rem;max-width:190px;line-height:1.6}
+    .fc-t{font-size:.63rem;font-weight:700;letter-spacing:.4em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:.85rem}
+    .fl-list{list-style:none;display:flex;flex-direction:column;gap:.52rem}
+    .fl-list a{font-size:.8rem;color:rgba(255,255,255,.42);text-decoration:none;transition:color .15s}
+    .fl-list a:hover{color:var(--pink)}
+    .ft-bot{max-width:1160px;margin:1.5rem auto 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+    .cp{font-size:.7rem;color:rgba(255,255,255,.22)}
+    .socials{display:flex;gap:.65rem}
+    .soc{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;transition:background .15s,border-color .15s}
+    .soc:hover{background:var(--pink);border-color:var(--pink)}
+    .soc svg{width:14px;height:14px;stroke:rgba(255,255,255,.55);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .soc:hover svg{stroke:#fff}
+
+    /* ── CART OVERLAY ── */
+    .cov{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:950;opacity:0;pointer-events:none;transition:opacity .25s}
+    .cov.on{opacity:1;pointer-events:all}
+    .cdrawer{position:fixed;top:0;right:0;bottom:0;width:min(390px,100vw);background:var(--white);z-index:960;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .32s cubic-bezier(.4,0,.2,1);box-shadow:-8px 0 40px rgba(0,0,0,.1)}
+    .cdrawer.open{transform:translateX(0)}
+    .cdh{display:flex;align-items:center;justify-content:space-between;padding:1.3rem 1.5rem;border-bottom:1px solid var(--line);flex-shrink:0}
+    .cdh-t{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:800;color:var(--dark)}
+    .xbtn{width:34px;height:34px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s;flex-shrink:0}
+    .xbtn:hover{background:var(--pale)}
+    .xbtn svg{width:15px;height:15px;stroke:var(--dark);fill:none;stroke-width:2;stroke-linecap:round}
+    .cditems{flex:1;overflow-y:auto;padding:1rem 1.5rem}
+    .cd-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted);gap:.8rem;text-align:center}
+    .cd-empty svg{width:44px;height:44px;stroke:var(--muted);fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:.35}
+    .cd-empty p{font-size:.87rem}
+    .ci-row{display:flex;gap:.9rem;padding:.9rem 0;border-bottom:1px solid var(--line)}
+    .ci-thumb{width:66px;height:76px;border-radius:var(--rs);overflow:hidden;background:var(--pale);flex-shrink:0}
+    .ci-info{flex:1}
+    .cin{font-size:.87rem;font-weight:600;color:var(--dark);margin-bottom:.22rem}
+    .cip{font-size:.8rem;color:var(--pink);font-weight:600}
+    .ciq{display:flex;align-items:center;gap:.45rem;margin-top:.45rem}
+    .qb{width:26px;height:26px;border-radius:50%;background:var(--bg);border:1px solid var(--line);font-size:.82rem;font-weight:700;color:var(--dark);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .1s;user-select:none;flex-shrink:0}
+    .qb:hover{background:var(--dim)}
+    .qn{font-size:.8rem;font-weight:600;color:var(--dark);min-width:18px;text-align:center}
+    .rmbtn{background:none;border:none;cursor:pointer;color:var(--muted);padding:.25rem;transition:color .15s;align-self:flex-start}
+    .rmbtn:hover{color:var(--pink)}
+    .rmbtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+    .cdf{padding:1.15rem 1.5rem;border-top:1px solid var(--line);flex-shrink:0}
+    .cd-sub{display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem}
+    .cd-sl{font-size:.8rem;color:var(--muted)}
+    .cd-sv{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:800;color:var(--dark)}
+
+    /* ── CHECKOUT MODAL ── */
+    .mov{position:fixed;inset:0;background:rgba(0,0,0,.52);z-index:980;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .25s}
+    .mov.on{opacity:1;pointer-events:all}
+    .cmod{background:var(--white);border-radius:22px;width:100%;max-width:440px;padding:2rem;position:relative;transform:scale(.96) translateY(10px);transition:transform .28s cubic-bezier(.4,0,.2,1);max-height:92vh;overflow-y:auto}
+    .mov.on .cmod{transform:scale(1) translateY(0)}
+    .modh{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.6rem}
+    .mod-t{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:800;color:var(--dark)}
+    .mod-tot{font-size:.82rem;color:var(--muted);margin-top:.18rem}
+    .sec-line{display:flex;align-items:center;gap:.4rem;font-size:.68rem;color:var(--muted);margin-bottom:1.4rem}
+    .sec-line svg{width:12px;height:12px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+    .mfl{font-size:.67rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:.4rem}
+    .mfg{margin-bottom:.88rem}
+    .minp{width:100%;padding:.78rem .95rem;border:1.5px solid rgba(0,0,0,.1);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--dark);background:var(--bg);outline:none;transition:border-color .15s}
+    .minp::placeholder{color:var(--muted);opacity:.6}
+    .minp:focus{border-color:var(--pink)}
+    .minp.err{border-color:#E85C82;animation:shake .3s ease}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+    .mrow{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+    .paybtn{width:100%;padding:.95rem;background:linear-gradient(135deg,var(--pink),var(--pink2));color:#fff;border:none;border-radius:50px;font-size:.9rem;font-weight:700;cursor:pointer;margin-top:.4rem;display:flex;align-items:center;justify-content:center;gap:.5rem;transition:opacity .15s,transform .1s;box-shadow:0 6px 24px rgba(214,54,106,.38);font-family:'DM Sans',sans-serif}
+    .paybtn:hover{opacity:.92;transform:translateY(-1px)}.paybtn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+    .spin{width:17px;height:17px;border:2.5px solid rgba(255,255,255,.28);border-top-color:#fff;border-radius:50%;animation:spin .65s linear infinite;display:none;flex-shrink:0}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    /* stripe element */
+    .stripe-wrap{padding:.78rem .95rem;border:1.5px solid rgba(0,0,0,.1);border-radius:10px;background:var(--bg);transition:border-color .15s;min-height:44px}
+    .stripe-wrap.focused{border-color:var(--pink);box-shadow:0 0 0 3px rgba(214,54,106,.08)}
+    .stripe-wrap.invalid{border-color:#E85C82}
+    .stripe-err{color:#E85C82;font-size:.75rem;margin-top:.4rem;min-height:1.1em;line-height:1.4}
+    .test-hint{text-align:center;font-size:.68rem;color:var(--muted);margin-top:.7rem;line-height:1.5}
+    .pay-ok{display:none;text-align:center;padding:1.8rem .5rem}
+    .ok-circle{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--pink2));display:flex;align-items:center;justify-content:center;margin:0 auto 1.4rem;box-shadow:0 8px 24px rgba(214,54,106,.32)}
+    .ok-circle svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    .ok-t{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:800;color:var(--dark);margin-bottom:.45rem}
+    .ok-p{font-size:.86rem;color:var(--muted);line-height:1.7}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:960px){
+      .prod-grid{grid-template-columns:repeat(2,1fr)}
+      .feat-grid{grid-template-columns:1fr;gap:2.5rem}
+      .feat-photo{display:none}
+      .con-grid{grid-template-columns:1fr;gap:2rem}
+    }
+    @media(max-width:640px){
+      .prod-grid{grid-template-columns:1fr;max-width:340px;margin:0 auto}
+      .steps{grid-template-columns:1fr;max-width:340px;margin-left:auto;margin-right:auto}
+      nav{padding:.85rem 1.4rem}
+      .nav-mid{display:none}
+      .hbg{display:flex}
+      .sec{padding:4rem 1.4rem}
+      .hero-btns{flex-direction:column;align-items:center}
+    }
+    @media(max-width:440px){
+      .mrow{grid-template-columns:1fr}
+      .cdrawer{width:100vw}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+
+<!-- cart overlay -->
+<div class="cov" id="cov"></div>
+
+<!-- checkout modal -->
+<div class="mov" id="mov">
+  <div class="cmod">
+    <div id="payForm">
+      <div class="modh">
+        <div>
+          <div class="mod-t">Checkout</div>
+          <div class="mod-tot" id="modTot">Total: $0.00</div>
+        </div>
+        <button class="xbtn" id="closeCheckout" aria-label="Close">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="sec-line">
+        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Secured by Stripe · 256-bit SSL encryption
+      </div>
+      <div class="mfg"><label class="mfl">Full Name</label><input class="minp" id="pName" type="text" placeholder="Jane Smith" autocomplete="name"></div>
+      <div class="mfg"><label class="mfl">Email Address</label><input class="minp" id="pEmail" type="email" placeholder="jane@example.com" autocomplete="email"></div>
+      <div class="mfg">
+        <label class="mfl">Card Details</label>
+        <div class="stripe-wrap" id="stripeCardWrap"><div id="stripeCard"></div></div>
+        <div class="stripe-err" id="stripeErr"></div>
+      </div>
+      <button class="paybtn" id="payBtn" onclick="doPay()">
+        <span id="payTxt">Pay Now</span>
+        <div class="spin" id="paySpin"></div>
+      </button>
+      <p class="test-hint">Test card: <strong>4242 4242 4242 4242</strong> · Any future date · Any CVC</p>
+    </div>
+    <div class="pay-ok" id="payOk">
+      <div class="ok-circle"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="ok-t">Order Confirmed!</div>
+      <p class="ok-p">Your ShakeX will be dispatched within 48 hours. Check your email for your order confirmation.</p>
+      <button class="btn btn-pink" style="margin-top:1.5rem" onclick="closeCheckoutModal()">Continue Shopping</button>
+    </div>
+  </div>
+</div>
+
+<!-- mobile nav -->
+<div class="mob" id="mobNav">
+  <a href="#products" onclick="closeMob()">Products</a>
+  <a href="#features" onclick="closeMob()">Features</a>
+  <a href="#shipping" onclick="closeMob()">Shipping</a>
+  <a href="#contact" onclick="closeMob()">Contact</a>
+</div>
+
+<!-- cart drawer -->
+<div class="cdrawer" id="cdrawer">
+  <div class="cdh">
+    <span class="cdh-t">Your Cart</span>
+    <button class="xbtn" onclick="closeCart()" aria-label="Close cart"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+  <div class="cditems" id="cditems">
+    <div class="cd-empty" id="cdEmpty">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <p>Your cart is empty</p>
+    </div>
+  </div>
+  <div class="cdf">
+    <div class="cd-sub"><span class="cd-sl">Subtotal</span><span class="cd-sv" id="cdTot">$0.00</span></div>
+    <button class="btn btn-dark" style="width:100%;justify-content:center" onclick="openCheckoutModal()">Checkout</button>
+  </div>
+</div>
+
+<!-- nav -->
+<nav id="nav">
+  <a href="#" class="logo">SHAKE<em>X</em></a>
+  <ul class="nav-mid">
+    <li><a href="#products">Products</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#shipping">Shipping</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right-group">
+    <button class="cart-btn" id="cartBtn" onclick="openCart()" aria-label="Cart">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span class="badge" id="badge">0</span>
+    </button>
+    <button class="hbg" id="hbg" onclick="toggleMob()" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- hero -->
+<section class="hero">
+  <video class="hero-vid" autoplay muted loop playsinline preload="auto">
+    <source src="upscaled-video (2).mp4" type="video/mp4">
+  </video>
+  <div class="hero-ov"></div>
+  <div class="hero-inner" id="heroInner">
+    <span class="hero-tag">Premium Protein Shakers</span>
+    <h1 class="hero-h1">Fuel Your<br><em>Greatness</em></h1>
+    <p class="hero-p">Zero leaks. Zero lumps. Pure performance in every single shake.</p>
+    <div class="hero-btns">
+      <a href="#products" class="btn btn-pink">Shop Now</a>
+      <a href="#features" class="btn btn-ghost">Learn More</a>
+    </div>
+  </div>
+  <div class="scroll-cue"><div class="cue-line"></div></div>
+</section>
+
+<!-- marquee -->
+<div class="marquee">
+  <div class="mq-track">
+    <span class="mq-item">Premium Build<span class="mq-dot"></span></span>
+    <span class="mq-item">Leak-Proof Guaranteed<span class="mq-dot"></span></span>
+    <span class="mq-item">BPA Free<span class="mq-dot"></span></span>
+    <span class="mq-item">Free UK Shipping<span class="mq-dot"></span></span>
+    <span class="mq-item">5 Year Warranty<span class="mq-dot"></span></span>
+    <span class="mq-item">120,000+ Athletes<span class="mq-dot"></span></span>
+    <span class="mq-item">Premium Build<span class="mq-dot"></span></span>
+    <span class="mq-item">Leak-Proof Guaranteed<span class="mq-dot"></span></span>
+    <span class="mq-item">BPA Free<span class="mq-dot"></span></span>
+    <span class="mq-item">Free UK Shipping<span class="mq-dot"></span></span>
+    <span class="mq-item">5 Year Warranty<span class="mq-dot"></span></span>
+    <span class="mq-item">120,000+ Athletes<span class="mq-dot"></span></span>
+  </div>
+</div>
+
+<!-- products -->
+<section class="sec prod-sec" id="products">
+  <div class="cnt">
+    <div class="prod-hd a">
+      <span class="eyebrow">The Collection</span>
+      <h2 class="h2">Find your <em>perfect</em> shaker</h2>
+      <p class="sub" style="max-width:460px;margin:0 auto">Engineered for every kind of athlete — from first-timers to elite competitors.</p>
+    </div>
+    <div class="prod-grid">
+
+      <div class="pcard a d1">
+        <div class="pcard-emo-wrap" style="--emo-bg:linear-gradient(145deg,#FFF0F5,#FFD6E5);--emo-accent:rgba(214,54,106,.14);--emo-dot:rgba(214,54,106,.3)">
+          <span class="pcard-pill">Best Seller</span>
+          <div class="pcard-emo-inner">
+            <div class="pcard-emo">🥤</div>
+            <div class="pcard-emo-ml" style="--emo-label-c:#D6366A;--emo-label-bg:rgba(214,54,106,.1)">600 ml</div>
+            <div class="pcard-emo-dots"><span></span><span></span><span></span></div>
+          </div>
+        </div>
+        <div class="pcard-body">
+          <h3 class="pcard-name">ShakeX Pro 600</h3>
+          <p class="pcard-sub">Classic Series · 600ml</p>
+          <ul class="pcard-specs">
+            <li>600ml capacity</li>
+            <li>Leak-proof flip lid</li>
+            <li>BPA-free Tritan</li>
+            <li>Stainless mixing ball</li>
+          </ul>
+          <div class="pcard-foot">
+            <span class="pcard-price">$59.99</span>
+            <button class="atc" data-id="p1" data-name="ShakeX Pro 600" data-price="59.99" data-emo="🥤" data-bg="#FFF0F5">Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pcard a d2">
+        <div class="pcard-emo-wrap" style="--emo-bg:linear-gradient(145deg,#F3EEFF,#E0D0FF);--emo-accent:rgba(124,58,237,.14);--emo-dot:rgba(124,58,237,.3)">
+          <span class="pcard-pill purple">New</span>
+          <div class="pcard-emo-inner">
+            <div class="pcard-emo" style="filter:drop-shadow(0 12px 24px rgba(124,58,237,.28))">🧴</div>
+            <div class="pcard-emo-ml" style="--emo-label-c:#7C3AED;--emo-label-bg:rgba(124,58,237,.1)">800 ml</div>
+            <div class="pcard-emo-dots"><span style="background:rgba(124,58,237,.3)"></span><span style="background:rgba(124,58,237,.3)"></span><span style="background:rgba(124,58,237,.3)"></span></div>
+          </div>
+        </div>
+        <div class="pcard-body">
+          <h3 class="pcard-name">ShakeX Elite 800</h3>
+          <p class="pcard-sub">Elite Series · 800ml</p>
+          <ul class="pcard-specs">
+            <li>800ml XL capacity</li>
+            <li>Double-sealed lid</li>
+            <li>Insulated body</li>
+            <li>Precision markings</li>
+          </ul>
+          <div class="pcard-foot">
+            <span class="pcard-price">$79.99</span>
+            <button class="atc" data-id="p2" data-name="ShakeX Elite 800" data-price="79.99" data-emo="🧴" data-bg="#F3EEFF">Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pcard a d3">
+        <div class="pcard-emo-wrap" style="--emo-bg:linear-gradient(145deg,#FFF4ED,#FFE0CC);--emo-accent:rgba(234,88,12,.13);--emo-dot:rgba(234,88,12,.28)">
+          <div class="pcard-emo-inner">
+            <div class="pcard-emo" style="filter:drop-shadow(0 12px 24px rgba(234,88,12,.22))">🫙</div>
+            <div class="pcard-emo-ml" style="--emo-label-c:#EA580C;--emo-label-bg:rgba(234,88,12,.1)">400 ml</div>
+            <div class="pcard-emo-dots"><span style="background:rgba(234,88,12,.28)"></span><span style="background:rgba(234,88,12,.28)"></span><span style="background:rgba(234,88,12,.28)"></span></div>
+          </div>
+        </div>
+        <div class="pcard-body">
+          <h3 class="pcard-name">ShakeX Sport 400</h3>
+          <p class="pcard-sub">Sport Series · 400ml</p>
+          <ul class="pcard-specs">
+            <li>400ml compact</li>
+            <li>Carabiner clip lid</li>
+            <li>Ultra-lightweight</li>
+            <li>Gym-bag ready</li>
+          </ul>
+          <div class="pcard-foot">
+            <span class="pcard-price">$39.99</span>
+            <button class="atc" data-id="p3" data-name="ShakeX Sport 400" data-price="39.99" data-emo="🫙" data-bg="#FFF4ED">Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- features -->
+<section class="sec feat-sec" id="features">
+  <div class="cnt">
+    <div class="feat-grid">
+      <div>
+        <span class="eyebrow a">Why ShakeX</span>
+        <h2 class="h2 a">Built to outlast your<br><em>hardest</em> sessions</h2>
+        <p class="sub a">Over-engineered so you never have to think about it. Every component tested beyond what you'll ever put it through.</p>
+        <ul class="feat-list">
+          <li class="feat-row a d1">
+            <div class="ficon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <div><div class="ft">Zero-Leak Guarantee</div><div class="fd">Triple-sealed lid with silicone gasket. Tested under pressure — it won't leak, ever.</div></div>
+          </li>
+          <li class="feat-row a d2">
+            <div class="ficon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4"/><path d="M12 16V8"/></svg></div>
+            <div><div class="ft">Precision Mixing System</div><div class="fd">Stainless mixing ball + spiral grid eliminates every clump in under 10 shakes.</div></div>
+          </li>
+          <li class="feat-row a d3">
+            <div class="ficon"><svg viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div>
+            <div><div class="ft">Aerospace-Grade Tritan</div><div class="fd">BPA-free, shatter-proof, odour-resistant. Stays fresh after hundreds of washes.</div></div>
+          </li>
+        </ul>
+      </div>
+      <div class="feat-photo a right">
+        <img src="https://source.unsplash.com/featured/700x900/?athlete,gym,fitness,training&sig=44" alt="Athlete training with ShakeX" loading="lazy">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- how it works -->
+<section class="sec how-sec" id="how">
+  <div class="cnt">
+    <div style="text-align:center" class="a">
+      <span class="eyebrow">How It Works</span>
+      <h2 class="h2">Ready in <em>3 steps</em></h2>
+    </div>
+    <div class="steps">
+      <div class="step a d1"><div class="step-n">1</div><div class="step-t">Add Your Powder</div><p class="step-d">Wide-mouth opening for easy filling. No funnel, no spillage.</p></div>
+      <div class="step a d3"><div class="step-n">2</div><div class="step-t">Pour Your Liquid</div><p class="step-d">Precision measurement markings so you nail the perfect ratio every time.</p></div>
+      <div class="step a d5"><div class="step-n">3</div><div class="step-t">Shake &amp; Go</div><p class="step-d">10 seconds. Zero lumps. Pure performance in your hands.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- liquid scroll section -->
+<div class="liq-wrap" id="liqWrap">
+  <div class="liq-sticky" id="liqSticky">
+    <video class="liq-vid" id="liqVid" muted playsinline preload="auto">
+      <source src="upscaled-video (2).mp4" type="video/mp4">
+    </video>
+    <div class="liq-grad"></div>
+    <div class="liq-panel" id="liqPanel">
+      <span class="liq-tag">Inside Every Shake</span>
+      <h2 class="liq-h">Stays cold.<br>Stays <em>perfect.</em></h2>
+      <div class="liq-pts">
+        <div class="liq-pt">
+          <div class="liq-pt-ic">
+            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 0 20A10 10 0 0 1 12 2z"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div>
+            <div class="liq-pt-t">12-Hour Cold Retention</div>
+            <div class="liq-pt-d">Triple-insulated walls keep your liquid ice-cold from your first rep to your very last.</div>
+          </div>
+        </div>
+        <div class="liq-pt">
+          <div class="liq-pt-ic">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div>
+            <div class="liq-pt-t">Sealed for Any Angle</div>
+            <div class="liq-pt-d">Aerospace-grade lid locks completely — hold it upside down, sprint with it. Not a drop.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="liq-bar" id="liqBar" style="width:0%"></div>
+  </div>
+</div>
+
+<!-- shipping -->
+<section class="sec ship-sec" id="shipping">
+  <div class="cnt-sm">
+    <div style="text-align:center" class="a">
+      <span class="eyebrow">Delivery</span>
+      <h2 class="h2">Fast shipping, <em>everywhere</em></h2>
+      <p class="sub" style="max-width:420px;margin:0 auto">Check your rate and estimated delivery time below.</p>
+    </div>
+    <div class="ship-card a d2">
+      <label class="fl" for="csel">Your Country</label>
+      <div class="sw">
+        <select id="csel">
+          <option value="">— Select a country —</option>
+          <option value="uk">🇬🇧 United Kingdom</option>
+          <option value="us">🇺🇸 United States</option>
+          <option value="eu">🇪🇺 Europe (EU)</option>
+          <option value="au">🇦🇺 Australia</option>
+          <option value="ca">🇨🇦 Canada</option>
+          <option value="other">🌍 Rest of World</option>
+        </select>
+        <span class="sw-arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </div>
+      <div class="ship-res" id="shipRes">
+        <div class="sr-top">
+          <div class="sr-price" id="srPrice">FREE</div>
+          <span class="sr-badge" id="srBadge">Free</span>
+        </div>
+        <div class="sr-meta">
+          <div><div class="sr-lbl">Est. Delivery</div><div class="sr-val" id="srDays">—</div></div>
+          <div><div class="sr-lbl">Carrier</div><div class="sr-val" id="srCarrier">—</div></div>
+        </div>
+        <p class="sr-note" id="srNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- cta band -->
+<div class="cta-band">
+  <div class="cnt-sm">
+    <h2 class="h2 a">Ready to level up?</h2>
+    <p class="sub a">Join 120,000+ athletes. Free shipping on all UK orders.</p>
+    <a href="#products" class="btn btn-pink a d2" style="margin-top:1.5rem">Shop the Collection</a>
+  </div>
+</div>
+
+<!-- contact -->
+<section class="sec con-sec" id="contact">
+  <div class="cnt">
+    <span class="eyebrow a">Contact</span>
+    <h2 class="h2 a">We'd love to <em>hear from you</em></h2>
+    <div class="con-grid">
+      <div class="con-form a d1">
+        <div class="fg"><label class="fl" for="cName">Name</label><input class="inp" id="cName" type="text" placeholder="Jane Smith"></div>
+        <div class="fg"><label class="fl" for="cEmail">Email</label><input class="inp" id="cEmail" type="email" placeholder="jane@example.com"></div>
+        <div class="fg"><label class="fl" for="cMsg">Message</label><textarea class="ta" id="cMsg" placeholder="How can we help?"></textarea></div>
+        <button class="btn btn-pink" style="width:100%;justify-content:center" onclick="sendMsg(event)">Send Message</button>
+      </div>
+      <div class="con-info a d3">
+        <div class="ci">
+          <div class="ci-ic"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+          <div><div class="ci-t">Email</div><div class="ci-v">wkeufh@gmail.com</div></div>
+        </div>
+        <div class="ci">
+          <div class="ci-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div><div class="ci-t">Response Time</div><div class="ci-v">Within 24 hours</div></div>
+        </div>
+        <div class="ci">
+          <div class="ci-ic"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div><div class="ci-t">Based In</div><div class="ci-v">United Kingdom</div></div>
+        </div>
+        <div class="ci">
+          <div class="ci-ic"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+          <div><div class="ci-t">Free Shipping</div><div class="ci-v">On all UK orders</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- footer -->
+<footer>
+  <div class="ft-grid">
+    <div>
+      <a href="#" class="ft-logo">SHAKE<em>X</em></a>
+      <p class="ft-tag">Premium shakers engineered for peak performance.</p>
+    </div>
+    <div>
+      <div class="fc-t">Shop</div>
+      <ul class="fl-list">
+        <li><a href="#products">ShakeX Pro 600</a></li>
+        <li><a href="#products">ShakeX Elite 800</a></li>
+        <li><a href="#products">ShakeX Sport 400</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="fc-t">Company</div>
+      <ul class="fl-list">
+        <li><a href="#features">About</a></li>
+        <li><a href="#shipping">Shipping</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="fc-t">Support</div>
+      <ul class="fl-list">
+        <li><a href="#contact">Help Centre</a></li>
+        <li><a href="#contact">Returns</a></li>
+        <li><a href="#contact">Warranty</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft-bot">
+    <span class="cp">© 2026 SHAKEX. All rights reserved.</span>
+    <div class="socials">
+      <a class="soc" href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+      <a class="soc" href="#" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg></a>
+      <a class="soc" href="#" aria-label="X"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ─── CART ───────────────────────────────── */
+let cart = JSON.parse(localStorage.getItem('sx-cart')||'[]');
+
+function saveCart(){localStorage.setItem('sx-cart',JSON.stringify(cart))}
+
+function renderCart(){
+  const tot = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const cnt = cart.reduce((s,i)=>s+i.qty,0);
+  const badge = document.getElementById('badge');
+  badge.textContent = cnt;
+  badge.classList.toggle('on', cnt>0);
+  document.getElementById('cdTot').textContent = '$'+tot.toFixed(2);
+  const box = document.getElementById('cditems');
+  const empty = document.getElementById('cdEmpty');
+  box.querySelectorAll('.ci-row').forEach(e=>e.remove());
+  if(!cart.length){empty.style.display='flex';return}
+  empty.style.display='none';
+  cart.forEach(item=>{
+    const el = document.createElement('div');
+    el.className='ci-row';
+    el.innerHTML=`
+      <div class="ci-thumb" style="background:${item.bg};display:flex;align-items:center;justify-content:center;font-size:1.9rem">${item.emo}</div>
+      <div class="ci-info">
+        <div class="cin">${item.name}</div>
+        <div class="cip">$${item.price.toFixed(2)}</div>
+        <div class="ciq">
+          <button class="qb" onclick="adjQty('${item.id}',-1)">−</button>
+          <span class="qn">${item.qty}</span>
+          <button class="qb" onclick="adjQty('${item.id}',1)">+</button>
+        </div>
+      </div>
+      <button class="rmbtn" onclick="rmItem('${item.id}')" aria-label="Remove">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>`;
+    box.appendChild(el);
+  });
+}
+
+function addToCart(id,name,price,emo,bg){
+  const ex = cart.find(i=>i.id===id);
+  if(ex) ex.qty++;
+  else cart.push({id,name,price:parseFloat(price),emo:emo||'🥤',bg:bg||'#FFF0F5',qty:1});
+  saveCart(); renderCart(); openCart();
+}
+
+function adjQty(id,d){
+  const item = cart.find(i=>i.id===id);
+  if(!item) return;
+  item.qty += d;
+  if(item.qty<=0) cart = cart.filter(i=>i.id!==id);
+  saveCart(); renderCart();
+}
+
+function rmItem(id){cart=cart.filter(i=>i.id!==id);saveCart();renderCart()}
+
+document.querySelectorAll('.atc').forEach(b=>{
+  b.addEventListener('click',()=>addToCart(b.dataset.id,b.dataset.name,b.dataset.price,b.dataset.emo,b.dataset.bg));
+});
+
+/* ─── CART DRAWER ────────────────────────── */
+function openCart(){
+  document.getElementById('cdrawer').classList.add('open');
+  document.getElementById('cov').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function closeCart(){
+  document.getElementById('cdrawer').classList.remove('open');
+  document.getElementById('cov').classList.remove('on');
+  document.body.style.overflow='';
+}
+document.getElementById('cov').addEventListener('click',closeCart);
+
+/* ─── CHECKOUT ───────────────────────────── */
+function openCheckoutModal(){
+  if(!cart.length) return;
+  const tot = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById('modTot').textContent='Total: $'+tot.toFixed(2);
+  document.getElementById('payForm').style.display='block';
+  document.getElementById('payOk').style.display='none';
+  document.getElementById('mov').classList.add('on');
+  closeCart();
+}
+function closeCheckoutModal(){
+  document.getElementById('mov').classList.remove('on');
+  document.body.style.overflow='';
+}
+document.getElementById('closeCheckout').addEventListener('click',closeCheckoutModal);
+document.getElementById('mov').addEventListener('click',function(e){if(e.target===this)closeCheckoutModal()});
+
+/* ─── STRIPE ─────────────────────────────── */
+/* Replace with your real publishable key from dashboard.stripe.com */
+const STRIPE_PK = 'pk_test_YOUR_PUBLISHABLE_KEY_HERE';
+const stripe    = Stripe(STRIPE_PK);
+const elements  = stripe.elements({
+  fonts:[{cssSrc:'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400&display=swap'}]
+});
+const cardEl = elements.create('card',{
+  style:{
+    base:{
+      fontFamily:'"DM Sans", sans-serif',
+      fontSize:'15px',
+      color:'#2D2D3A',
+      iconColor:'#D6366A',
+      '::placeholder':{color:'#888899'}
+    },
+    invalid:{color:'#E85C82',iconColor:'#E85C82'}
+  },
+  hidePostalCode:true
+});
+cardEl.mount('#stripeCard');
+
+const cardWrap = document.getElementById('stripeCardWrap');
+const stripeErr = document.getElementById('stripeErr');
+cardEl.on('focus', ()=>cardWrap.classList.add('focused'));
+cardEl.on('blur',  ()=>cardWrap.classList.remove('focused'));
+cardEl.on('change', e=>{
+  cardWrap.classList.toggle('invalid', !!e.error);
+  stripeErr.textContent = e.error ? e.error.message : '';
+});
+
+async function doPay(){
+  const name  = document.getElementById('pName').value.trim();
+  const email = document.getElementById('pEmail').value.trim();
+  stripeErr.textContent = '';
+
+  /* validate name + email */
+  let valid = true;
+  [document.getElementById('pName'), document.getElementById('pEmail')].forEach(f=>{
+    f.classList.toggle('err', !f.value.trim());
+    if(!f.value.trim()) valid = false;
+  });
+  if(!valid) return;
+
+  const btn  = document.getElementById('payBtn');
+  const txt  = document.getElementById('payTxt');
+  const spin = document.getElementById('paySpin');
+  btn.disabled = true; txt.textContent = 'Processing…'; spin.style.display = 'block';
+
+  try {
+    /* 1 — ask your backend to create a PaymentIntent */
+    const total = cart.reduce((s,i)=>s+i.price*i.qty, 0);
+    const res = await fetch('/create-payment-intent', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ amount: Math.round(total * 100) }) /* cents */
+    });
+    if(!res.ok) throw new Error('Could not initialise payment.');
+    const { clientSecret } = await res.json();
+
+    /* 2 — confirm the card payment */
+    const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret,{
+      payment_method:{
+        card: cardEl,
+        billing_details:{ name, email }
+      }
+    });
+
+    if(error){
+      stripeErr.textContent = error.message;
+      btn.disabled = false; txt.textContent = 'Pay Now'; spin.style.display = 'none';
+      return;
+    }
+
+    if(paymentIntent.status === 'succeeded'){
+      document.getElementById('payForm').style.display = 'none';
+      document.getElementById('payOk').style.display   = 'block';
+      cart = []; saveCart(); renderCart();
+    }
+  } catch(err){
+    stripeErr.textContent = err.message || 'Payment failed — please try again.';
+    btn.disabled = false; txt.textContent = 'Pay Now'; spin.style.display = 'none';
+  }
+}
+
+/* ─── NAV & HERO REVEAL ──────────────────── */
+const nav = document.getElementById('nav');
+const heroInner = document.getElementById('heroInner');
+let heroShown = false;
+
+window.addEventListener('scroll',()=>{
+  const y = window.scrollY;
+  if(!heroShown && y>0){
+    heroShown=true;
+    heroInner.classList.add('on');
+    nav.classList.add('show');
+  }
+  nav.classList.toggle('solid', y>70);
+},{passive:true});
+
+/* ─── MOBILE NAV ─────────────────────────── */
+const hbg = document.getElementById('hbg');
+function toggleMob(){
+  hbg.classList.toggle('open');
+  document.getElementById('mobNav').classList.toggle('open');
+  document.body.style.overflow = document.getElementById('mobNav').classList.contains('open')?'hidden':'';
+}
+function closeMob(){
+  hbg.classList.remove('open');
+  document.getElementById('mobNav').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+/* ─── BIDIRECTIONAL SCROLL ANIMATIONS ────── */
+const animEls = document.querySelectorAll('.a');
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>e.target.classList.toggle('on',e.isIntersecting));
+},{threshold:0.12,rootMargin:'0px 0px -36px 0px'});
+animEls.forEach(el=>obs.observe(el));
+
+/* ─── SHIPPING ───────────────────────────── */
+const shipData={
+  uk:  {price:'FREE',free:true, days:'2–3 business days',carrier:'Royal Mail',note:'Orders placed before 2pm ship same day. Free on all UK orders.'},
+  us:  {price:'$8.99',free:false,days:'7–12 business days',carrier:'USPS / FedEx',note:'Express 3–5 day option available at checkout.'},
+  eu:  {price:'€5.99',free:false,days:'4–7 business days',carrier:'DHL Express',note:'Free EU shipping on orders over €60.'},
+  au:  {price:'A$12.99',free:false,days:'10–16 business days',carrier:'Australia Post',note:'Expedited options available at checkout.'},
+  ca:  {price:'C$9.99',free:false,days:'8–14 business days',carrier:'Canada Post',note:'Free on orders over C$80.'},
+  other:{price:'$14.99',free:false,days:'12–21 business days',carrier:'International Post',note:'Duties and taxes may apply on arrival.'}
+};
+document.getElementById('csel').addEventListener('change',function(){
+  const d=shipData[this.value];
+  const res=document.getElementById('shipRes');
+  if(!d){res.classList.remove('on');return}
+  document.getElementById('srPrice').textContent=d.price;
+  document.getElementById('srPrice').className='sr-price'+(d.free?' free':'');
+  document.getElementById('srBadge').textContent=d.free?'Free Shipping':'Standard';
+  document.getElementById('srBadge').className='sr-badge '+(d.free?'b-free':'b-std');
+  document.getElementById('srDays').textContent=d.days;
+  document.getElementById('srCarrier').textContent=d.carrier;
+  document.getElementById('srNote').textContent=d.note;
+  res.classList.add('on');
+});
+
+/* ─── CONTACT ────────────────────────────── */
+function sendMsg(e){
+  e.preventDefault();
+  const n=document.getElementById('cName').value.trim();
+  const em=document.getElementById('cEmail').value.trim();
+  const m=document.getElementById('cMsg').value.trim();
+  if(!n||!em||!m){alert('Please fill in all fields.');return}
+  const s=encodeURIComponent('ShakeX enquiry from '+n);
+  const b=encodeURIComponent('Name: '+n+'\nEmail: '+em+'\n\n'+m);
+  window.open('https://mail.google.com/mail/?view=cm&to=wkeufh@gmail.com&su='+s+'&body='+b,'_blank');
+}
+
+/* ─── LIQUID SCROLL SCRUB ────────────────── */
+const liqWrap  = document.getElementById('liqWrap');
+const liqVid   = document.getElementById('liqVid');
+const liqPanel = document.getElementById('liqPanel');
+const liqBar   = document.getElementById('liqBar');
+
+const VID_CAP   = 0.52;   /* only scrub first 52% of video (the splash peak) */
+const LERP_ZOOM = 0.13;   /* zoom uses gentle lerp for visual smoothness */
+const MIN_SEEK  = 1 / 60; /* minimum seek threshold — one frame at 60fps */
+
+let scrollPct  = 0;   /* exact value from scroll — drives video time directly */
+let zoomPct    = 0;   /* lerped — drives zoom transform only */
+let lastWritten = -1;
+let rafRunning  = false;
+
+function lerp(a, b, t){ return a + (b - a) * t; }
+
+function tick(){
+  /* video time tracks scroll exactly — feels like you're controlling playback */
+  if(liqVid.duration && !isNaN(liqVid.duration)){
+    const targetT = scrollPct * liqVid.duration * VID_CAP;
+    if(Math.abs(targetT - lastWritten) >= MIN_SEEK){
+      if(liqVid.fastSeek) liqVid.fastSeek(targetT);
+      else liqVid.currentTime = targetT;
+      lastWritten = targetT;
+    }
+  }
+
+  /* zoom lerps smoothly behind scroll */
+  zoomPct = lerp(zoomPct, scrollPct, LERP_ZOOM);
+  const p    = zoomPct;
+  const ease = p < 0.5 ? 4*p*p*p : 1 - Math.pow(-2*p+2,3)/2;
+  const scale = 1 + ease * 0.38;
+  const tx    = ease * -3;
+  const ty    = ease *  3;
+  liqVid.style.transform = `scale(${scale}) translate(${tx}%, ${ty}%)`;
+
+  liqBar.style.width = (zoomPct * 100) + '%';
+  liqPanel.classList.toggle('on', zoomPct > 0.92);
+
+  if(Math.abs(zoomPct - scrollPct) > 0.0003){
+    requestAnimationFrame(tick);
+  } else {
+    rafRunning = false;
+  }
+}
+
+liqVid.addEventListener('loadedmetadata',()=>{ liqVid.pause(); liqVid.currentTime = 0; });
+
+window.addEventListener('scroll',()=>{
+  const rect  = liqWrap.getBoundingClientRect();
+  const total = liqWrap.offsetHeight - window.innerHeight;
+  const gone  = Math.max(0, -rect.top);
+  scrollPct   = Math.min(1, Math.max(0, gone / total));
+
+  if(!rafRunning){
+    rafRunning = true;
+    requestAnimationFrame(tick);
+  }
+}, {passive: true});
+
+/* ─── INIT ───────────────────────────────── */
+renderCart();
+</script>
+</body>
+</html>
